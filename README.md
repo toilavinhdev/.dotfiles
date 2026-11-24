@@ -6,11 +6,14 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
 ```bash
 # Ubuntu/Debian
-sudo apt install stow zsh tmux git -y
+sudo apt install stow zsh tmux git neovim ripgrep -y
 
 # Fedora
-sudo dnf install stow zsh tmux git -y
+sudo dnf install stow zsh tmux git neovim ripgrep -y
 ```
+
+A [Nerd Font](https://www.nerdfonts.com/) is required for the tmux and
+Neovim statusline icons (JetBrainsMono is bundled in `.fonts/`).
 
 ## Structure
 
@@ -18,6 +21,9 @@ sudo dnf install stow zsh tmux git -y
 .
 ├── git/.config/git/config              # Git config and aliases
 ├── lazydocker/.config/lazydocker/      # Lazydocker config
+├── nvim/
+│   ├── .config/nvim/init.lua           # Neovim config (lazy.nvim plugins)
+│   └── .config/nvim/lazy-lock.json     # Pinned plugin versions
 ├── tmux/.config/tmux/tmux.conf         # Tmux config (TPM plugins)
 ├── vscode/
 │   ├── .config/Code/User/settings.json # VS Code settings
@@ -53,6 +59,7 @@ stow -v -R zsh
 |---------|-------------|
 | `git` | Git config with sane defaults and aliases |
 | `lazydocker` | Lazydocker TUI config |
+| `nvim` | Neovim config: lazy.nvim, catppuccin, treesitter, telescope, nvim-tree |
 | `tmux` | Tmux config with TPM, resurrect and a custom status bar |
 | `vscode` | VS Code settings and extension scripts |
 | `zsh` | Zsh, Oh My Zsh and custom theme/functions (see [zsh/README.md](zsh/README.md)) |
