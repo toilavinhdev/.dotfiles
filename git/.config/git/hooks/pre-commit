@@ -1,0 +1,60 @@
+#!/bin/sh
+# Warn about secret-looking files in a commit and ask before continuing.
+#
+# Installed globally through `core.hooksPath = ~/.config/git/hooks`.
+# - terminal available: asks "commit anyway? [y/N]"
+# - no terminal (lazygit, IDE, CI, pipe): blocks
+# - skip the question entirely:  ALLOW_SECRET_COMMIT=1 git commit ...
+#
+# Files that are always allowed: .env.example, .env.sample, .env.template
+
+set -u
+
+secret_re='(^|/)\.env($|\.)|\.(pem|key|p12|pfx|crt)$|(^|/)id_(rsa|dsa|ecdsa|ed25519)(\.|$)|(^|/)\.netrc$|(^|/)credentials\.json$'
+allow_re='(^|/)\.env\.(example|sample|template)$'
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -n "$staged" ]; then
+	bad=$(printf '%s\n' "$staged" | grep -E "$secret_re" | grep -vE "$allow_re" || true)
+	if [ -n "$bad" ]; then
+		{
+			printf '\n[pre-commit] WARNING: secret-looking files staged:\n'
+			printf '%s\n' "$bad" | sed 's/^/  - /'
+		} >&2
+
+		if [ "${ALLOW_SECRET_COMMIT:-0}" = "1" ]; then
+			printf '[pre-commit] continuing (ALLOW_SECRET_COMMIT=1)\n\n' >&2
+		elif (exec 3</dev/tty) 2>/dev/null; then
+			exec 3</dev/tty
+			printf '\nCommit them anyway? [y/N] ' >&2
+			read -r ans <&3 || ans=""
+			exec 3<&-
+			case "$ans" in
+				y | Y | yes | YES) printf '[pre-commit] committing anyway\n\n' >&2 ;;
+				*)
+					printf '\n[pre-commit] aborted. Unstage the files or use:\n' >&2
+					printf '  ALLOW_SECRET_COMMIT=1 git commit ...\n\n' >&2
+					exit 1
+					;;
+			esac
+		else
+			printf '\n[pre-commit] BLOCKED: no terminal to confirm.\n' >&2
+			printf 'Unstage the files or use:  ALLOW_SECRET_COMMIT=1 git commit ...\n\n' >&2
+			exit 1
+		fi
+	fi
+fi
+
+# Keep repository-local hooks working (husky, pre-commit, ...) even though a
+# global hooksPath hides them: run .git/hooks/pre-commit when it exists.
+self_dir=$(cd "$(dirname "$0")" && pwd -P)
+common_dir=$(git rev-parse --git-common-dir 2>/dev/null) || common_dir=.git
+repo_hook="$common_dir/hooks/pre-commit"
+if [ -x "$repo_hook" ]; then
+	repo_dir=$(cd "$(dirname "$repo_hook")" && pwd -P)
+	if [ "$repo_dir" != "$self_dir" ]; then
+		exec "$repo_hook" "$@"
+	fi
+fi
+
+exit 0

@@ -5,6 +5,8 @@
 	untrackedCache = true
 	# use file system watcher for faster status (git 2.37+)
 	fsmonitor = true
+	# global hooks: secret guard (and chaining to repo-local hooks)
+	hooksPath = ~/.config/git/hooks
 
 [help]
 	# suggest the correct command on typos and ask to run it (git 2.46+)
