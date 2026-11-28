@@ -15,6 +15,9 @@ sudo dnf install stow zsh tmux git neovim ripgrep -y
 A [Nerd Font](https://www.nerdfonts.com/) is required for the tmux and
 Neovim statusline icons (JetBrainsMono is bundled in `.fonts/`).
 
+[Pi](https://pi.dev) (coding agent) is installed separately, see
+[pi/README.md](pi/README.md).
+
 ## Structure
 
 ```
@@ -24,7 +27,8 @@ Neovim statusline icons (JetBrainsMono is bundled in `.fonts/`).
 ├── nvim/
 │   ├── .config/nvim/init.lua           # Neovim config (lazy.nvim plugins)
 │   └── .config/nvim/lazy-lock.json     # Pinned plugin versions
-├── tmux/.config/tmux/tmux.conf         # Tmux config (TPM plugins)
+├── pi/.pi/agent/                       # Pi agent settings + extensions (see pi/README.md)
+├── tmux/.config/tmux/tmux.conf         # Tmux config (TPM plugins, agent status colours)
 ├── vscode/
 │   ├── .config/Code/User/settings.json # VS Code settings
 │   └── extensions/                     # Extension import/export scripts
@@ -60,7 +64,8 @@ stow -v -R zsh
 | `git` | Git config with sane defaults and aliases |
 | `lazydocker` | Lazydocker TUI config |
 | `nvim` | Neovim config: lazy.nvim, catppuccin, treesitter, telescope, nvim-tree |
-| `tmux` | Tmux config with TPM, resurrect and a custom status bar |
+| `pi` | Pi coding agent: settings, bash approval guard, tmux notifications (see [pi/README.md](pi/README.md)) |
+| `tmux` | Tmux config with TPM, resurrect, a custom status bar and agent status colours |
 | `vscode` | VS Code settings and extension scripts |
 | `zsh` | Zsh, Oh My Zsh and custom theme/functions (see [zsh/README.md](zsh/README.md)) |
 
