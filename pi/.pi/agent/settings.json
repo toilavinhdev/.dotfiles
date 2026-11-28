@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "tuiMode": "fullscreen",
+  "externalEditor": "nvim",
+  "compaction": {
+    "enabled": false
+  }
+}
