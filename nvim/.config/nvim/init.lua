@@ -74,6 +74,7 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
   { "folke/which-key.nvim", event = "VeryLazy", opts = {} },
+  -- layout
   {
     "nvim-tree/nvim-tree.lua",
     dependencies = { "nvim-tree/nvim-web-devicons" },
@@ -94,8 +95,8 @@ require("lazy").setup({
       })
     end,
     keys = {
-      { "<leader>e", "<cmd>NvimTreeToggle<CR>", desc = "tree-toggle" },
-      { "<leader>E", "<cmd>NvimTreeFindFile<CR>", desc = "tree-reveal" },
+      { "<leader>e", mode = { "n" }, "<cmd>NvimTreeToggle<CR>", desc = "tree-toggle" },
+      { "<leader>E", mode = { "n" }, "<cmd>NvimTreeFindFile<CR>", desc = "tree-reveal" },
     },
   },
   {
@@ -129,11 +130,65 @@ require("lazy").setup({
       },
     },
     keys = {
-      { "<leader>ff", function() require("telescope.builtin").find_files() end, desc = "find-files" },
-      { "<leader>fg", function() require("telescope.builtin").live_grep() end, desc = "live-grep" },
-      { "<leader>fb", function() require("telescope.builtin").buffers() end, desc = "buffers" },
+      { "<leader>ff", mode = { "n" }, function() require("telescope.builtin").find_files() end, desc = "find-files" },
+      { "<leader>fg", mode = { "n" }, function() require("telescope.builtin").live_grep() end, desc = "live-grep" },
+      { "<leader>fb", mode = { "n" }, function() require("telescope.builtin").buffers() end, desc = "buffers" },
     },
   },
+  {
+    "lewis6991/gitsigns.nvim",
+    event = { "BufReadPre", "BufNewFile" },
+    opts = {
+      current_line_blame = true,
+      current_line_blame_opts = {
+        virt_text = true,
+        virt_text_pos = "eol",
+        delay = 300,
+        ignore_whitespace = false,
+        use_focus = true,
+        virt_text_priority = 100,
+      },
+      current_line_blame_formatter = ' <author> • <author_time:%R> • <summary>',
+    },
+  },
+  {
+    "nvim-mini/mini.statusline",
+    event = "VeryLazy",
+    opts = {},
+  },
+  {
+    "nvim-mini/mini.tabline",
+    version = false,
+    opts = {
+      show_icons = true,
+      set_vim_settings = false,
+    },
+    config = function(_, opts)
+      require("mini.tabline").setup(opts)
+      vim.opt.showtabline = 0
+      vim.opt.laststatus = 3
+      vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "TextChanged", "TextChangedI", "WinEnter" }, {
+        callback = function()
+          if vim.bo.buftype == "" and vim.bo.filetype ~= "NvimTree" then
+            vim.opt_local.winbar = "%!v:lua.MiniTabline.make_tabline_string()"
+          else
+            vim.opt_local.winbar = nil
+          end
+        end,
+      })
+    end,
+  },
+  {
+    "nvim-mini/mini.cmdline",
+    version = false,
+    opts = {
+      autocomplete = {
+        enable = true,
+        delay = 0
+      }
+    },
+  },
+  -- colorful
   {
     "nvim-treesitter/nvim-treesitter",
     branch = "master",
@@ -208,61 +263,57 @@ require("lazy").setup({
     end,
   },
   {
-    "lewis6991/gitsigns.nvim",
-    event = { "BufReadPre", "BufNewFile" },
+    "NvChad/nvim-colorizer.lua",
     opts = {
-      current_line_blame = true,
-      current_line_blame_opts = {
-        virt_text = true,
-        virt_text_pos = "eol",
-        delay = 300,
-        ignore_whitespace = false,
-        use_focus = true,
-        virt_text_priority = 100,
+      user_default_options = {
+        mode = "background",
+        names = false,
       },
-      current_line_blame_formatter = ' <author> • <author_time:%R> • <summary>',
     },
   },
   {
-    "echasnovski/mini.statusline",
+    "folke/todo-comments.nvim",
+    dependencies = { "nvim-lua/plenary.nvim" },
+    opts = {}
+  },
+  {
+    "MeanderingProgrammer/render-markdown.nvim",
+    dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
+    opts = {},
+  },
+  -- utilities
+  {
+    "folke/trouble.nvim",
+    opts = {},
+    cmd = "Trouble",
+    keys = {
+      { "<leader>xx", mode = { "n" }, "<cmd>Trouble diagnostics toggle<cr>", desc = "trouble-diagnostics", },
+      { "<leader>xX", mode = { "n" }, "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", desc = "trouble-diagnostics-buffer", },
+      { "<leader>cs", mode = { "n" }, "<cmd>Trouble symbols toggle focus=false<cr>", desc = "trouble-symbols", },
+      { "<leader>cl", mode = { "n" }, "<cmd>Trouble lsp toggle focus=false win.position=right<cr>", desc = "trouble-lsp-definitions-references", },
+      { "<leader>xL", mode = { "n" }, "<cmd>Trouble loclist toggle<cr>", desc = "trouble-location-list", },
+      { "<leader>xQ", "<cmd>Trouble qflist toggle<cr>", desc = "trouble-quickfix-list", },
+    },
+  },
+  {
+    "folke/flash.nvim",
     event = "VeryLazy",
+    opts = {},
+    keys = {
+      { "<leader>fs", mode = { "n", "x", "o" }, function() require("flash").jump() end, desc = "flash" },
+      { "<leader>fS", mode = { "n", "x", "o" }, function() require("flash").treesitter() end, desc = "flash-treesitter" },
+      { "<leader>fr", mode = {"o"}, function() require("flash").remote() end, desc = "remote-flash" },
+      { "<leader>fR", mode = { "o", "x" }, function() require("flash").treesitter_search() end, desc = "treesitter-search" },
+      { "<leader>fts", mode = { "c" }, function() require("flash").toggle() end, desc = "toggle-flash-search" },
+    },
+  },
+  {
+    "stevearc/conform.nvim",
     opts = {},
   },
   {
-    "nvim-mini/mini.tabline",
-    version = false,
-    opts = {
-      show_icons = true,
-      set_vim_settings = false,
-    },
-    config = function(_, opts)
-      require("mini.tabline").setup(opts)
-      vim.opt.showtabline = 0
-      vim.opt.laststatus = 3
-      vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "TextChanged", "TextChangedI", "WinEnter" }, {
-        callback = function()
-          if vim.bo.buftype == "" and vim.bo.filetype ~= "NvimTree" then
-            vim.opt_local.winbar = "%!v:lua.MiniTabline.make_tabline_string()"
-          else
-            vim.opt_local.winbar = nil
-          end
-        end,
-      })
-    end,
-  },
-  {
-    "nvim-mini/mini.cmdline",
-    version = false,
-    opts = {
-      autocomplete = {
-        enable = true,
-        delay = 0
-      }
-    },
-  },
-  {
     "nvim-mini/mini.pairs",
-    version = "false",
+    version = false,
     opts = {},
   },
 })
