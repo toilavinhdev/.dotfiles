@@ -22,6 +22,7 @@ Neovim statusline icons (JetBrainsMono is bundled in `.fonts/`).
 
 ```
 .
+├── .agents/skills/                     # Agent Skills (stow-dotfiles; not stowed)
 ├── git/.config/git/config              # Git config and aliases
 ├── lazydocker/.config/lazydocker/      # Lazydocker config
 ├── nvim/
