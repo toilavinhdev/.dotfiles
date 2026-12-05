@@ -1,6 +1,6 @@
 ---
 name: stow-dotfiles
-description: Install, bootstrap, or repair the user's GNU Stow dotfiles repo at ~/.dotfiles (packages: git, lazydocker, nvim, pi, tmux, vscode, zsh, plus bundled fonts). Use this skill whenever the user wants to set these dotfiles up on a new machine (Linux, WSL, or macOS), stow/re-stow/remove a package, add a new package, fix stow conflicts, or handle the special packages that need extra steps first — especially zsh/Oh My Zsh (install Oh My Zsh BEFORE stowing the zsh package so the custom theme has a home), tmux/TPM plugins, Neovim lazy.nvim + Mason LSP servers, Pi extensions, and VS Code extension import/export. Trigger even if the user just says "cài dotfiles", "setup máy mới", "stow lại", "sửa stow", or "cài theme zsh".
+description: "Install, bootstrap, or repair the user's GNU Stow dotfiles repo at ~/.dotfiles (packages: git, lazydocker, nvim, pi, tmux, vscode, zsh, plus bundled fonts). Use this skill whenever the user wants to set these dotfiles up on a new machine (Linux, WSL, or macOS), stow/re-stow/remove a package, add a new package, fix stow conflicts, or handle the special packages that need extra steps first — especially zsh/Oh My Zsh (install Oh My Zsh BEFORE stowing the zsh package so the custom theme has a home), tmux/TPM plugins, Neovim lazy.nvim + Mason LSP servers, Pi extensions, and VS Code extension import/export. Trigger even if the user just says \"cài dotfiles\", \"setup máy mới\", \"stow lại\", \"sửa stow\", or \"cài theme zsh\"."
 ---
 
 # stow-dotfiles
