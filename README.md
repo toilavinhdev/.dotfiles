@@ -27,7 +27,6 @@ Neovim statusline icons (JetBrainsMono is bundled in `.fonts/`).
 ├── nvim/
 │   ├── .config/nvim/init.lua           # Neovim config (lazy.nvim plugins)
 │   └── .config/nvim/lazy-lock.json     # Pinned plugin versions
-├── omp/.omp/agent/                     # oh-my-pi settings, approval policy, tmux notification
 ├── pi/.pi/agent/                       # Pi agent settings + extensions (see pi/README.md)
 ├── tmux/.config/tmux/tmux.conf         # Tmux config (TPM plugins, agent status colours)
 ├── vscode/
@@ -65,7 +64,6 @@ stow -v -R zsh
 | `git` | Git config with sane defaults and aliases |
 | `lazydocker` | Lazydocker TUI config |
 | `nvim` | Neovim config: lazy.nvim, catppuccin, treesitter, telescope, nvim-tree |
-| `omp` | Oh My Pi: model roles, approval mode and bash command rules, tmux window badges |
 | `pi` | Pi coding agent: settings, bash approval guard, tmux notifications (see [pi/README.md](pi/README.md)) |
 | `tmux` | Tmux config with TPM, resurrect, a custom status bar and agent status colours |
 | `vscode` | VS Code settings and extension scripts |
