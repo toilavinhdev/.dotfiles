@@ -1,2 +1,7 @@
+# Repo-level ignore list.
+# Note: GNU Stow reads `.stow-local-ignore` from inside each *package* dir
+# (e.g. vscode/.stow-local-ignore). This root file only matters if the repo
+# root itself is ever used as a stow package; it keeps these entries out.
+.git/
+.agents/
 .fonts/
-vscode/extensions/

@@ -1,0 +1,5 @@
+# Stow reads this file from inside the package directory and matches the
+# patterns against paths relative to the package root (not the repo root).
+# Keep the VS Code extension helper scripts in the repo; do not link them
+# into $HOME.
+extensions
