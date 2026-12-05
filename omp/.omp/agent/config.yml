@@ -18,7 +18,7 @@ symbolPreset: nerd
 composer:
   shape: rail
 statusLine:
-  preset: nerd
+  preset: minimal
   transparent: true
 startup:
   quiet: true
@@ -88,3 +88,4 @@ bash:
 
 # written by omp; kept so a fresh checkout does not rerun onboarding
 setupVersion: 3
+colorBlindMode: false
