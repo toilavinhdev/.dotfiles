@@ -1,0 +1,15 @@
+{
+  "rules": [
+    { "label": "git push", "pattern": "\\bgit\\b[^\\n]*\\bpush\\b(?![^\\n]*--dry-run)" },
+    { "label": "git reset --hard", "pattern": "\\bgit\\b[^\\n]*\\breset\\b[^\\n]*--hard\\b" },
+    { "label": "git clean -f", "pattern": "\\bgit\\b[^\\n]*\\bclean\\b[^\\n]*\\s-[a-zA-Z]*f" },
+    { "label": "git checkout/restore .", "pattern": "\\bgit\\b[^\\n]*\\b(checkout|restore)\\b[^\\n]*(\\s--\\s+\\.|\\s\\.\\s*$)" },
+    { "label": "git branch -D", "pattern": "\\bgit\\b[^\\n]*\\bbranch\\b[^\\n]*\\s-D\\b" },
+    { "label": "git stash drop/clear", "pattern": "\\bgit\\b[^\\n]*\\bstash\\b[^\\n]*\\b(drop|clear)\\b" },
+    { "label": "rm", "pattern": "\\brm\\b" },
+    { "label": "sudo", "pattern": "\\bsudo\\b" },
+    { "label": "stow -D", "pattern": "\\bstow\\b[^\\n]*\\s-[a-zA-Z]*D\\b" },
+    { "label": "disk/format", "pattern": "\\b(mkfs(\\.\\w+)?|dd|shred|truncate|wipefs)\\b" },
+    { "label": "chmod -R 777", "pattern": "\\bchmod\\b[^\\n]*\\s-R\\b[^\\n]*777" }
+  ]
+}

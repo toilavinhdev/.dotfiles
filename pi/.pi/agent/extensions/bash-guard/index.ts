@@ -1,9 +1,9 @@
 /**
  * Bash guard extension
  *
- * Requires explicit approval before Pi runs risky shell commands:
- * git push, rm, git reset --hard, git clean -f, git stash drop/clear,
- * sudo, stow -D, disk/format tools, chmod -R 777.
+ * Requires explicit approval before Pi runs risky shell commands. The list of
+ * gated commands lives in `rules.json` (regex source + optional flags) so it can
+ * be edited without touching this file.
  *
  * Behavior:
  * - interactive: dialog with "Allow once" / "Allow for session" / "Deny"
@@ -12,22 +12,16 @@
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
+type RuleSpec = { label: string; pattern: string; flags?: string };
 type Rule = { label: string; pattern: RegExp };
 
-const RULES: Rule[] = [
-	{ label: "git push", pattern: /\bgit\b[^\n]*\bpush\b(?![^\n]*--dry-run)/ },
-	{ label: "git reset --hard", pattern: /\bgit\b[^\n]*\breset\b[^\n]*--hard\b/ },
-	{ label: "git clean -f", pattern: /\bgit\b[^\n]*\bclean\b[^\n]*\s-[a-zA-Z]*f/ },
-	{ label: "git checkout/restore .", pattern: /\bgit\b[^\n]*\b(checkout|restore)\b[^\n]*(\s--\s+\.|\s\.\s*$)/ },
-	{ label: "git branch -D", pattern: /\bgit\b[^\n]*\bbranch\b[^\n]*\s-D\b/ },
-	{ label: "git stash drop/clear", pattern: /\bgit\b[^\n]*\bstash\b[^\n]*\b(drop|clear)\b/ },
-	{ label: "rm", pattern: /\brm\b/ },
-	{ label: "sudo", pattern: /\bsudo\b/ },
-	{ label: "stow -D", pattern: /\bstow\b[^\n]*\s-[a-zA-Z]*D\b/ },
-	{ label: "disk/format", pattern: /\b(mkfs(\.\w+)?|dd|shred|truncate|wipefs)\b/ },
-	{ label: "chmod -R 777", pattern: /\bchmod\b[^\n]*\s-R\b[^\n]*777/ },
-];
+const RULES_PATH = fileURLToPath(new URL("./rules.json", import.meta.url));
+const RULES: Rule[] = (JSON.parse(readFileSync(RULES_PATH, "utf8")).rules as RuleSpec[]).map(
+	(spec) => ({ label: spec.label, pattern: new RegExp(spec.pattern, spec.flags ?? "") }),
+);
 
 export default function (pi: ExtensionAPI) {
 	const approvedForSession = new Set<string>();

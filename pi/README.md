@@ -40,11 +40,11 @@ Extensions and settings are read at startup. Inside a running session:
 | File | Description |
 |------|-------------|
 | `.pi/agent/settings.json` | Agent settings: model defaults, TUI, external editor, default tools |
-| `.pi/agent/extensions/bash-guard.ts` | Asks for approval before risky shell commands |
-| `.pi/agent/extensions/tmux-notify.ts` | Marks the tmux window and plays a sound when Pi is done or waiting |
+| `.pi/agent/extensions/bash-guard/index.ts` | Asks for approval before risky shell commands |
+| `.pi/agent/extensions/tmux-notify/index.ts` | Marks the tmux window and plays a sound when Pi is done or waiting |
 
 Pi has no built-in permission file; the gate is implemented as an extension
-(`bash-guard.ts`). Extensions run with the same OS permissions as Pi, so only
+(`bash-guard/index.ts`). Extensions run with the same OS permissions as Pi, so only
 load ones you have reviewed.
 
 ## settings.json
@@ -64,7 +64,7 @@ load ones you have reviewed.
 Pi rewrites parts of this file itself (`lastChangelogVersion`, `/settings`
 changes), so expect occasional diffs in `git status`.
 
-## bash-guard.ts
+## bash-guard/index.ts
 
 Hooks the `tool_call` event and asks before Pi runs a risky `bash` command.
 
@@ -91,9 +91,10 @@ Behaviour:
 - commands you type yourself with `!` are not gated; nested `bash` calls from
   `codemode` still go through the hook
 
-Add a rule by appending `{ label, pattern }` to `RULES`; reload with `/reload`.
+Add a rule by appending an entry to `bash-guard/rules.json` (`{ "label", "pattern", "flags"? }`,
+where `pattern` is a regex source string); reload with `/reload`.
 
-## tmux-notify.ts
+## tmux-notify/index.ts
 
 Writes a tmux **window option** so tmux can colour the tab of the window that
 runs Pi. The option is agent-agnostic, so any other agent can reuse it.
@@ -114,7 +115,7 @@ The extension skips the update when its window is already active, and
 `tmux.conf` clears the option when a window is selected, so selecting the
 window marks the notification as read.
 
-When a badge is set it also plays `sounds/dingdong.wav` through the first
+When a badge is set it also plays `tmux-notify/sounds/dingdong.wav` through the first
 available player: `paplay`, `pw-play`, `ffplay`, `aplay`, `afplay` (macOS).
 The sound is independent of tmux and plays on both `agent_settled` and
 `ui_prompt_start`, so it also works outside tmux.
