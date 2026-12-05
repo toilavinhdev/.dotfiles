@@ -41,7 +41,7 @@ Extensions and settings are read at startup. Inside a running session:
 |------|-------------|
 | `.pi/agent/settings.json` | Agent settings: model defaults, TUI, external editor, default tools |
 | `.pi/agent/extensions/bash-guard.ts` | Asks for approval before risky shell commands |
-| `.pi/agent/extensions/tmux-notify.ts` | Marks the tmux window when Pi is done or waiting |
+| `.pi/agent/extensions/tmux-notify.ts` | Marks the tmux window and plays a sound when Pi is done or waiting |
 
 Pi has no built-in permission file; the gate is implemented as an extension
 (`bash-guard.ts`). Extensions run with the same OS permissions as Pi, so only
@@ -113,6 +113,11 @@ runs Pi. The option is agent-agnostic, so any other agent can reuse it.
 The extension skips the update when its window is already active, and
 `tmux.conf` clears the option when a window is selected, so selecting the
 window marks the notification as read.
+
+When a badge is set it also plays `sounds/dingdong.wav` through the first
+available player: `paplay`, `pw-play`, `ffplay`, `aplay`, `afplay` (macOS).
+On WSLg only `ffplay` is present, so install `pulseaudio-utils` (or
+`sound-theme-freedesktop`) if you prefer `paplay`.
 
 Required tmux side (already in `tmux/.config/tmux/tmux.conf`):
 

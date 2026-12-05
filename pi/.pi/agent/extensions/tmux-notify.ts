@@ -10,13 +10,18 @@
  *
  * The window clears itself when selected (tmux.conf hook after-select-window),
  * so switching to the window = "read". If the window is already active,
- * nothing is set.
+ * nothing is set and no sound is played.
+ *
+ * A notification sound (sounds/dingdong.wav) plays whenever a badge is set,
+ * using the first available player (paplay, pw-play, ffplay, aplay, afplay).
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { execFile } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const PANE = process.env.TMUX_PANE;
+const SOUND = fileURLToPath(new URL("./sounds/dingdong.wav", import.meta.url));
 
 type Status = "done" | "ask" | null;
 
@@ -26,6 +31,26 @@ function tmux(args: string[]): Promise<string> {
 			resolve(error ? "" : stdout.trim());
 		});
 	});
+}
+
+// try to play a file with the first player that exists; resolves true on success
+function tryPlay(cmd: string, args: string[]): Promise<boolean> {
+	return new Promise((resolve) => {
+		execFile(cmd, args, { timeout: 4000 }, (error) => resolve(!error));
+	});
+}
+
+async function playSound(): Promise<void> {
+	const players: [string, string[]][] = [
+		["paplay", [SOUND]],
+		["pw-play", [SOUND]],
+		["ffplay", ["-nodisp", "-autoexit", "-loglevel", "error", SOUND]],
+		["aplay", ["-q", SOUND]],
+		["afplay", [SOUND]], // macOS
+	];
+	for (const [cmd, args] of players) {
+		if (await tryPlay(cmd, args)) return;
+	}
 }
 
 async function setStatus(state: Status): Promise<void> {
@@ -47,6 +72,8 @@ async function setStatus(state: Status): Promise<void> {
 	}
 
 	await tmux(["set-option", "-w", "-t", window, "@agent_status", state]);
+	// fire-and-forget so we never delay the event handler
+	void playSound();
 }
 
 export default function (pi: ExtensionAPI) {
