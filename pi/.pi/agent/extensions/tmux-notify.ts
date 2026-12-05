@@ -9,11 +9,13 @@
  * option (done | ask) and get the same badges.
  *
  * The window clears itself when selected (tmux.conf hook after-select-window),
- * so switching to the window = "read". If the window is already active,
- * nothing is set and no sound is played.
+ * so switching to the window = "read". If the window is already active, the
+ * badge is skipped (nothing to highlight), but the sound still plays.
  *
- * A notification sound (sounds/dingdong.wav) plays whenever a badge is set,
- * using the first available player (paplay, pw-play, ffplay, aplay, afplay).
+ * A notification sound (sounds/dingdong.wav) plays on `agent_settled` (done)
+ * and `ui_prompt_start` (ask), using the first available player (paplay,
+ * pw-play, ffplay, aplay, afplay). It is independent of tmux, so it also works
+ * outside tmux.
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
@@ -72,8 +74,6 @@ async function setStatus(state: Status): Promise<void> {
 	}
 
 	await tmux(["set-option", "-w", "-t", window, "@agent_status", state]);
-	// fire-and-forget so we never delay the event handler
-	void playSound();
 }
 
 export default function (pi: ExtensionAPI) {
@@ -82,7 +82,8 @@ export default function (pi: ExtensionAPI) {
 	});
 
 	pi.on("ui_prompt_start", async () => {
-		await setStatus("ask");
+		void setStatus("ask");
+		void playSound();
 	});
 
 	pi.on("ui_prompt_end", async () => {
@@ -90,7 +91,8 @@ export default function (pi: ExtensionAPI) {
 	});
 
 	pi.on("agent_settled", async () => {
-		await setStatus("done");
+		void setStatus("done");
+		void playSound();
 	});
 
 	pi.on("session_shutdown", async () => {

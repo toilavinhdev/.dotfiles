@@ -116,6 +116,8 @@ window marks the notification as read.
 
 When a badge is set it also plays `sounds/dingdong.wav` through the first
 available player: `paplay`, `pw-play`, `ffplay`, `aplay`, `afplay` (macOS).
+The sound is independent of tmux and plays on both `agent_settled` and
+`ui_prompt_start`, so it also works outside tmux.
 On WSLg only `ffplay` is present, so install `pulseaudio-utils` (or
 `sound-theme-freedesktop`) if you prefer `paplay`.
 
